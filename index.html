@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TopCasinos — Crypto Deposit</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#0a0e1a;color:#e0e8ff;min-height:100vh;}
+
+/* LOGIN */
+.login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#0d1f4a,#060d1a);padding:2rem 1rem;}
+.login-card{background:#0d1b33;border:1px solid #1a3a7c;border-radius:18px;padding:2.5rem 2rem;width:100%;max-width:400px;box-shadow:0 0 60px rgba(26,58,124,0.5);}
+.brand{text-align:center;margin-bottom:2rem;}
+.brand-logo{font-size:22px;font-weight:700;color:#7eb3ff;letter-spacing:2px;}
+.brand-sub{font-size:11px;color:#4a6ab0;margin-top:4px;text-transform:uppercase;letter-spacing:2px;}
+.lfield{margin-bottom:1.1rem;}
+.lfield label{display:block;font-size:11px;color:#4a6ab0;margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;}
+.lfield input{width:100%;padding:12px 14px;border-radius:8px;border:1px solid #1a3a7c;background:#060d1a;font-size:15px;color:#e0e8ff;outline:none;transition:border-color 0.2s;}
+.lfield input:focus{border-color:#3b7dd8;}
+.btn-login{width:100%;padding:13px;background:#1a3a7c;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;margin-top:0.5rem;transition:background 0.2s;}
+.btn-login:hover{background:#2255b8;}
+.btn-login:disabled{background:#0a1525;color:#4a6ab0;cursor:not-allowed;}
+.login-err{background:rgba(231,76,60,0.1);color:#e74c3c;border:1px solid rgba(231,76,60,0.3);border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:1rem;display:none;}
+
+/* MAIN PANEL */
+.main-panel{display:none;}
+.main-panel.active{display:block;min-height:100vh;}
+
+/* HEADER */
+.header{background:#0d1b33;border-bottom:1px solid #1a3a7c;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:100;}
+.h-brand{font-size:18px;font-weight:700;color:#7eb3ff;letter-spacing:1px;}
+.h-right{display:flex;align-items:center;gap:10px;}
+.h-agent{background:#060d1a;border:1px solid #1a3a7c;border-radius:6px;padding:4px 12px;font-size:12px;color:#7eb3ff;font-weight:700;}
+.h-logout{background:transparent;border:1px solid #1a3a7c;color:#4a6ab0;border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer;}
+.h-logout:hover{background:#1a3a7c;color:#fff;}
+
+/* CONTENT */
+.content{max-width:560px;margin:0 auto;padding:2rem 1rem;}
+
+/* INFO CARD */
+.info-card{background:#0d1b33;border:1px solid #1a3a7c;border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;}
+.ic-title{font-size:16px;font-weight:700;color:#fff;margin-bottom:0.5rem;}
+.ic-sub{font-size:13px;color:#4a6ab0;line-height:1.7;}
+.limit-pills{display:flex;gap:10px;margin-top:1rem;flex-wrap:wrap;}
+.limit-pill{background:#060d1a;border:1px solid #1a3a7c;border-radius:8px;padding:8px 16px;font-size:13px;}
+.limit-pill span{color:#4ade80;font-weight:700;}
+
+/* STEP */
+.step-card{background:#0d1b33;border:1px solid #1a3a7c;border-radius:14px;padding:1.5rem;margin-bottom:1.25rem;}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:1.1rem;}
+.step-num{width:28px;height:28px;background:#1a3a7c;color:#7eb3ff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.step-title{font-size:15px;font-weight:700;color:#fff;}
+
+/* CRYPTO OPTIONS */
+.crypto-list{display:flex;flex-direction:column;gap:10px;}
+.c-opt{background:#060d1a;border:1.5px solid #1a3a7c;border-radius:12px;padding:1rem 1.1rem;cursor:pointer;display:flex;align-items:center;gap:14px;transition:all 0.15s;}
+.c-opt:hover{border-color:#3b7dd8;background:#0a1525;}
+.c-opt.sel{border-color:#4ade80;background:rgba(74,222,128,0.05);}
+.c-icon{width:44px;height:44px;border-radius:10px;background:#1a3a7c;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#7eb3ff;flex-shrink:0;}
+.c-body{flex:1;}
+.c-name{font-size:14px;font-weight:700;color:#e0e8ff;}
+.c-net{font-size:12px;color:#4a6ab0;margin-top:3px;}
+.c-check{width:22px;height:22px;border-radius:50%;border:2px solid #1a3a7c;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:transparent;transition:all 0.15s;}
+.c-opt.sel .c-check{background:#4ade80;border-color:#4ade80;color:#060d1a;}
+
+/* ADDRESS */
+.addr-reveal{background:#060d1a;border:1px solid #3b7dd8;border-radius:10px;padding:1.1rem;margin-top:1rem;display:none;}
+.a-lbl{font-size:10px;color:#4a6ab0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;margin-bottom:6px;}
+.a-val{font-size:13px;color:#e0e8ff;word-break:break-all;font-family:'Courier New',monospace;background:#0a1525;padding:10px;border-radius:8px;line-height:1.6;border:1px solid #1a3a7c;}
+.a-net{font-size:12px;color:#7eb3ff;margin-top:8px;}
+.copy-btn{background:#1a3a7c;color:#7eb3ff;border:none;border-radius:6px;padding:7px 14px;font-size:12px;cursor:pointer;font-weight:700;margin-top:10px;transition:all 0.2s;}
+.copy-btn:hover{background:#2255b8;color:#fff;}
+.a-warn{font-size:11px;color:#e67e22;margin-top:10px;padding:8px 10px;background:rgba(230,126,34,0.08);border-radius:6px;border:1px solid rgba(230,126,34,0.2);line-height:1.6;}
+
+/* FORM */
+.f-field{margin-bottom:1rem;}
+.f-field label{display:block;font-size:11px;color:#4a6ab0;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:7px;}
+.f-field input{width:100%;padding:11px 14px;border-radius:8px;border:1px solid #1a3a7c;background:#060d1a;font-size:14px;color:#e0e8ff;outline:none;transition:border-color 0.2s;}
+.f-field input:focus{border-color:#3b7dd8;}
+.f-field input::placeholder{color:#2a3a5a;}
+.f-hint{font-size:11px;color:#4a6ab0;margin-top:5px;}
+.f-hint span{color:#4ade80;}
+.f-err{background:rgba(231,76,60,0.1);color:#e74c3c;border-radius:6px;padding:8px 12px;font-size:13px;margin-bottom:1rem;display:none;border:1px solid rgba(231,76,60,0.3);}
+.submit-btn{width:100%;padding:13px;background:#1a3a7c;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.2s;letter-spacing:0.3px;}
+.submit-btn:hover{background:#2255b8;}
+.submit-btn:disabled{background:#0a1525;color:#4a6ab0;cursor:not-allowed;}
+
+/* SUCCESS */
+.success-card{background:rgba(74,222,128,0.06);border:1px solid rgba(74,222,128,0.25);border-radius:16px;padding:2rem;text-align:center;display:none;}
+.success-icon{width:60px;height:60px;background:rgba(74,222,128,0.15);border:2px solid rgba(74,222,128,0.4);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:22px;color:#4ade80;font-weight:700;}
+.success-title{font-size:18px;font-weight:700;color:#4ade80;margin-bottom:8px;}
+.success-sub{font-size:13px;color:#7eb3ff;line-height:1.7;}
+.success-hash{background:#060d1a;border:1px solid #1a3a7c;border-radius:8px;padding:10px;margin-top:1rem;font-size:11px;color:#7eb3ff;word-break:break-all;font-family:'Courier New',monospace;line-height:1.5;}
+.submit-again-btn{background:#1a3a7c;color:#7eb3ff;border:none;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:700;cursor:pointer;margin-top:1.25rem;}
+.submit-again-btn:hover{background:#2255b8;color:#fff;}
+
+/* NO CRYPTO */
+.no-crypto{text-align:center;padding:2rem;color:#4a6ab0;font-size:14px;background:#060d1a;border-radius:10px;border:1px solid #1a3a7c;}
+
+/* LOADING SPINNER */
+.spinner{width:36px;height:36px;border:3px solid #1a3a7c;border-top-color:#7eb3ff;border-radius:50%;animation:sp 0.8s linear infinite;margin:2rem auto;}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="login-screen">
+  <div class="login-card">
+    <div class="brand">
+      <div class="brand-logo">TOPCASINOS</div>
+      <div class="brand-sub">Crypto Deposit Portal</div>
+    </div>
+    <div class="login-err" id="login-err"></div>
+    <div class="lfield"><label>Agent ID</label><input type="text" id="l-id" placeholder="Enter your agent ID"/></div>
+    <div class="lfield"><label>Password</label><input type="password" id="l-pass" placeholder="Enter your password"/></div>
+    <button class="btn-login" id="signin-btn">Sign In</button>
+  </div>
+</div>
+
+<!-- MAIN PANEL -->
+<div class="main-panel" id="main-panel">
+  <div class="header">
+    <div class="h-brand">TOPCASINOS</div>
+    <div class="h-right">
+      <div class="h-agent" id="h-agent-name"></div>
+      <button class="h-logout" id="logout-btn">Logout</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <div class="info-card">
+      <div class="ic-title">Crypto Deposit</div>
+      <div class="ic-sub">Select a cryptocurrency below, send the exact amount to the wallet address shown, then submit your transaction hash. Your balance will be credited after admin verification — usually within 1 hour.</div>
+      <div class="limit-pills">
+        <div class="limit-pill">Minimum: <span>$100</span></div>
+        <div class="limit-pill">Maximum: <span>$1,000</span></div>
+        <div class="limit-pill">Processing: <span>~1 hour</span></div>
+      </div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="step-card" id="step1-card">
+      <div class="step-head"><div class="step-num">1</div><div class="step-title">Choose Cryptocurrency</div></div>
+      <div id="crypto-list-wrap"><div class="spinner"></div></div>
+      <div class="addr-reveal" id="addr-reveal">
+        <div class="a-lbl">Send to this Wallet Address</div>
+        <div class="a-val" id="addr-val"></div>
+        <div class="a-net" id="addr-net"></div>
+        <button class="copy-btn" id="copy-addr-btn">Copy Address</button>
+        <div class="a-warn">Send ONLY the selected cryptocurrency on the correct network. Sending the wrong coin or using the wrong network will result in permanent loss of funds. We are not responsible for incorrect transfers.</div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step-card">
+      <div class="step-head"><div class="step-num">2</div><div class="step-title">Submit Payment Proof</div></div>
+      <div class="f-err" id="f-err"></div>
+      <div class="f-field">
+        <label>Amount Sent (USD)</label>
+        <input type="number" id="inp-amount" placeholder="e.g. 250" min="100" max="1000"/>
+        <div class="f-hint">Minimum: <span>$100</span> &nbsp;|&nbsp; Maximum: <span>$1,000</span></div>
+      </div>
+      <div class="f-field">
+        <label>Transaction Hash / TX ID</label>
+        <input type="text" id="inp-hash" placeholder="Paste your full transaction hash here..."/>
+      </div>
+      <div class="f-field">
+        <label>Your Name or Note (optional)</label>
+        <input type="text" id="inp-note" placeholder="Optional note..."/>
+      </div>
+      <button class="submit-btn" id="submit-btn">Submit Deposit Request</button>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success-card" id="success-card">
+      <div class="success-icon">✓</div>
+      <div class="success-title">Request Submitted!</div>
+      <div class="success-sub">Your deposit request has been sent for admin verification. Once approved, your balance will be credited within 1 hour.</div>
+      <div class="success-hash" id="success-hash"></div>
+      <button class="submit-again-btn" id="submit-again-btn">Submit Another</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+var FB = 'https://topcasinos-b75b3-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+function fbGet(p){return fetch(FB+p+'.json').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});}
+function fbPush(p,d){return fetch(FB+p+'.json',{method:'POST',body:JSON.stringify(d)}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});}
+
+var currentAgentKey = null;
+var currentAgentData = null;
+var selectedCrypto = null;
+
+function $id(id){return document.getElementById(id);}
+function showErr(id,m){var e=$id(id);e.textContent=m;e.style.display='block';}
+function hideEl(id){$id(id).style.display='none';}
+
+// LOGIN
+$id('signin-btn').addEventListener('click', doLogin);
+document.addEventListener('keydown', function(e){
+  if(e.key==='Enter' && $id('login-screen').style.display !== 'none') doLogin();
+});
+
+function doLogin(){
+  var agentId = $id('l-id').value.trim();
+  var password = $id('l-pass').value.trim();
+  hideEl('login-err');
+  if(!agentId || !password){showErr('login-err','Please fill in all fields.');return;}
+  var btn = $id('signin-btn');
+  btn.textContent = 'Signing in...'; btn.disabled = true;
+  fbGet('/agents').then(function(agents){
+    if(!agents) throw new Error('No agents found.');
+    var entry = Object.entries(agents).find(function(e){
+      return (e[0]===agentId || String(e[1].agentId)===agentId) && e[1].password===password;
+    });
+    if(!entry){
+      var found = Object.entries(agents).find(function(e){return e[0]===agentId||String(e[1].agentId)===agentId;});
+      if(!found) throw new Error('Agent ID "'+agentId+'" not found.');
+      throw new Error('Incorrect password.');
+    }
+    currentAgentKey = entry[0];
+    currentAgentData = entry[1];
+    btn.textContent = 'Sign In'; btn.disabled = false;
+    $id('login-screen').style.display = 'none';
+    $id('main-panel').classList.add('active');
+    $id('h-agent-name').textContent = currentAgentData.name + ' — ID: ' + currentAgentData.agentId;
+    loadCryptoOptions();
+  }).catch(function(e){
+    showErr('login-err', e.message);
+    btn.textContent = 'Sign In'; btn.disabled = false;
+  });
+}
+
+$id('logout-btn').addEventListener('click', function(){
+  currentAgentKey = null; currentAgentData = null; selectedCrypto = null;
+  $id('login-screen').style.display = 'flex';
+  $id('main-panel').classList.remove('active');
+  $id('l-id').value=''; $id('l-pass').value='';
+  $id('success-card').style.display = 'none';
+  $id('addr-reveal').style.display = 'none';
+  $id('f-err').style.display = 'none';
+});
+
+// LOAD CRYPTO OPTIONS
+function loadCryptoOptions(){
+  var wrap = $id('crypto-list-wrap');
+  wrap.innerHTML = '<div class="spinner"></div>';
+  $id('addr-reveal').style.display = 'none';
+  selectedCrypto = null;
+
+  // Try agent-specific settings first, then fallback to any
+  fbGet('/agentWebSettings/' + currentAgentKey).then(function(settings){
+    var cryptos = (settings && settings.cryptos && settings.cryptos.length) ? settings.cryptos : null;
+    if(!cryptos){
+      return fbGet('/agentWebSettings').then(function(all){
+        if(!all) return null;
+        var found = null;
+        Object.values(all).forEach(function(s){ if(s.cryptos && s.cryptos.length && !found) found = s.cryptos; });
+        return found;
+      });
+    }
+    return cryptos;
+  }).then(function(cryptos){
+    if(!cryptos || !cryptos.length){
+      wrap.innerHTML = '<div class="no-crypto">No crypto payment options configured yet.<br/>Please contact admin.</div>';
+      return;
+    }
+    renderCryptoOptions(cryptos, wrap);
+  }).catch(function(e){
+    wrap.innerHTML = '<div class="no-crypto" style="color:#e74c3c;">Error loading options: ' + e.message + '</div>';
+  });
+}
+
+var ABBRS = {bitcoin:'BTC',btc:'BTC',ethereum:'ETH',eth:'ETH',usdt:'USDT',tether:'USDT',bnb:'BNB',solana:'SOL',sol:'SOL',litecoin:'LTC',ltc:'LTC',xrp:'XRP',dogecoin:'DOGE',doge:'DOGE',trx:'TRX',tron:'TRX'};
+
+function renderCryptoOptions(cryptos, wrap){
+  wrap.innerHTML = '';
+  var list = document.createElement('div');
+  list.className = 'crypto-list';
+  cryptos.forEach(function(c){
+    var div = document.createElement('div');
+    div.className = 'c-opt';
+    var abbr = ABBRS[(c.coin||'').toLowerCase()] || (c.symbol||c.coin||'?').slice(0,4).toUpperCase();
+    div.innerHTML =
+      '<div class="c-icon">' + abbr + '</div>' +
+      '<div class="c-body">' +
+        '<div class="c-name">' + c.coin + ' <span style="color:#4a6ab0;font-size:11px;">(' + c.symbol + ')</span></div>' +
+        '<div class="c-net">' + c.network + '</div>' +
+      '</div>' +
+      '<div class="c-check">✓</div>';
+    div.addEventListener('click', function(){
+      list.querySelectorAll('.c-opt').forEach(function(o){o.classList.remove('sel');});
+      div.classList.add('sel');
+      selectedCrypto = c;
+      $id('addr-val').textContent = c.address;
+      $id('addr-net').textContent = 'Network: ' + c.network;
+      $id('addr-reveal').style.display = 'block';
+      $id('f-err').style.display = 'none';
+      // Smooth scroll to address
+      $id('addr-reveal').scrollIntoView({behavior:'smooth',block:'nearest'});
+    });
+    list.appendChild(div);
+  });
+  wrap.appendChild(list);
+}
+
+// COPY ADDRESS
+$id('copy-addr-btn').addEventListener('click', function(){
+  var addr = $id('addr-val').textContent;
+  navigator.clipboard.writeText(addr).then(function(){
+    $id('copy-addr-btn').textContent = 'Copied!';
+    setTimeout(function(){$id('copy-addr-btn').textContent = 'Copy Address';}, 2000);
+  }).catch(function(){ $id('copy-addr-btn').textContent = addr; });
+});
+
+// SUBMIT
+$id('submit-btn').addEventListener('click', submitDeposit);
+
+function submitDeposit(){
+  hideEl('f-err');
+  if(!selectedCrypto){showErr('f-err','Please select a cryptocurrency first.');return;}
+  var amt = parseFloat($id('inp-amount').value);
+  if(!amt || amt < 100){showErr('f-err','Minimum deposit is $100. Please enter a valid amount.');return;}
+  if(amt > 1000){showErr('f-err','Maximum deposit is $1,000 per transaction.');return;}
+  var hash = $id('inp-hash').value.trim();
+  if(!hash || hash.length < 10){showErr('f-err','Please enter a valid transaction hash (minimum 10 characters).');return;}
+  var btn = $id('submit-btn');
+  btn.textContent = 'Submitting...'; btn.disabled = true;
+  var note = $id('inp-note').value.trim();
+  fbPush('/cryptoDeposits', {
+    agentKey: currentAgentKey,
+    agentId: currentAgentData.agentId,
+    agentName: currentAgentData.name,
+    coin: selectedCrypto.coin,
+    symbol: selectedCrypto.symbol,
+    network: selectedCrypto.network,
+    amount: amt,
+    txHash: hash,
+    note: note,
+    status: 'pending',
+    time: new Date().toISOString()
+  }).then(function(){
+    // Show success
+    $id('success-hash').textContent = 'TX Hash: ' + hash;
+    $id('step1-card').style.display = 'none';
+    $id('submit-btn').closest('.step-card').style.display = 'none';
+    $id('success-card').style.display = 'block';
+    btn.textContent = 'Submit Deposit Request'; btn.disabled = false;
+  }).catch(function(e){
+    showErr('f-err','Submission error: ' + e.message + '. Please check your connection.');
+    btn.textContent = 'Submit Deposit Request'; btn.disabled = false;
+  });
+}
+
+// SUBMIT ANOTHER
+$id('submit-again-btn').addEventListener('click', function(){
+  $id('success-card').style.display = 'none';
+  $id('step1-card').style.display = 'block';
+  $id('submit-btn').closest('.step-card').style.display = 'block';
+  $id('inp-amount').value = '';
+  $id('inp-hash').value = '';
+  $id('inp-note').value = '';
+  $id('addr-reveal').style.display = 'none';
+  selectedCrypto = null;
+  loadCryptoOptions();
+});
+</script>
+</body>
+</html>
